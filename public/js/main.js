@@ -743,6 +743,7 @@ function initUI() {
     sfx.click(); const p = readProfile();
     const code = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
     if (code.length !== 4) { toast('Enter a 4-letter room code'); return; }
+    toast(`Joining room ${code}…`, 4000);
     net.send({ type: 'join_room', code, name: p.name, carColor: p.carColor, vehicle: p.vehicle, aircraft: p.aircraft });
   });
 
