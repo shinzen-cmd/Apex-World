@@ -1,0 +1,13 @@
+{
+  "name": "apex-world",
+  "version": "1.0.0",
+  "description": "Realistic 3D F1 circuit racing and real-world fighter jet air racing / dogfight multiplayer game.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "three": "^0.175.0",
+    "ws": "^8.18.0"
+  }
+}

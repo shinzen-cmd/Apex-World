@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#07090f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>APEX WORLD — Realistic F1 &amp; Fighter Aviation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="toast" class="toast hidden"></div>
+<div id="loading" class="loading hidden"><div class="spinner"></div><div id="loadingText">Loading…</div></div>
+<div id="rotate" class="rotate hidden">↻ Rotate phone to landscape for the best cockpit view</div>
+
+<!-- SETUP / SHOWROOM -->
+<section id="setup" class="screen setup-screen">
+  <div class="panel">
+    <div class="logo">APEX<span>WORLD</span></div>
+    <div class="tag">REAL F1 CIRCUITS · REAL SATELLITE EARTH · 2P ONLINE</div>
+
+    <div class="row two">
+      <div><label>Driver / Pilot Name</label><input id="name" maxlength="14" placeholder="Your name" autocomplete="off" /></div>
+      <div id="colorWrap"><label>GT Paint / Badge</label><div id="colors" class="colors"></div></div>
+    </div>
+
+    <label>Mode</label>
+    <div id="modes" class="seg3">
+      <button data-mode="f1"><b>🏎️ F1 RACE</b><small>10 real GP circuits</small></button>
+      <button data-mode="air"><b>✈️ AIR RACE</b><small>Real airports &amp; hills</small></button>
+      <button data-mode="dogfight"><b>🎯 DOGFIGHT</b><small>F-15 combat &amp; missiles</small></button>
+    </div>
+
+    <label id="vehLabel">Select Machine</label>
+    <div id="vehicles" class="vehicles"></div>
+
+    <label id="mapLabel">Real F1 Circuit</label>
+    <div id="maps" class="maps"></div>
+
+    <div id="lapsRow" class="lapsrow"><label>Race Distance</label><div id="laps" class="seg"><button data-laps="1">1 Lap</button><button data-laps="3">3 Laps</button><button data-laps="5">5 Laps</button></div></div>
+
+    <div id="homeActions" class="actions">
+      <button id="soloBtn" class="btn primary big">LAUNCH SOLO</button>
+      <button id="createBtn" class="btn big">CREATE 2-PLAYER ROOM</button>
+      <div class="join"><input id="code" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" /><button id="joinBtn" class="btn">JOIN</button></div>
+      <div id="invite" class="invite hidden"></div>
+    </div>
+
+    <div id="roomActions" class="actions hidden">
+      <div class="roomhead"><div><label>ROOM CODE</label><div id="roomCode" class="roomcode">----</div></div><div><button id="copyBtn" class="btn sm">Copy Invite Link</button> <button id="leaveBtn" class="btn sm ghost">Leave</button></div></div>
+      <div id="players" class="players"></div>
+      <div class="row2"><button id="readyBtn" class="btn primary big">READY</button><button id="startBtn" class="btn accent big hidden">START NOW</button></div>
+      <div id="roomHint" class="hint"></div>
+    </div>
+
+    <div class="controls-help">
+      <div><b>F1</b> W/S Gas &amp; Brake · A/D Steer · Space ERS · C Cam (TPP / Broadcast T-Cam)</div>
+      <div><b>JET</b> W/S Pitch · A/D Roll · Q/E Yaw · Shift/Ctrl Throttle · Space Gun · F Missile</div>
+    </div>
+  </div>
+  <div id="showroomBadge" class="showroom-badge">
+    <div id="showroomName">SCUDERIA FERRARI F1</div>
+    <div id="showroomSub">REAL 3D PBR MODEL · LIVE SHOWROOM</div>
+  </div>
+  <button id="muteBtn" class="fab">🔊</button>
+</section>
+
+<!-- HUD -->
+<div id="hud" class="hud hidden">
+  <div id="banner" class="banner hidden"></div>
+  <div id="count" class="count hidden"></div>
+  <div id="flash" class="flash"></div>
+  <div class="topbar">
+    <button id="padBtn" class="chip" title="Toggle Touch Controls">🎮 PAD</button>
+    <button id="autoGasBtn" class="chip hidden" title="Toggle Auto-Gas">GAS: AUTO</button>
+    <button id="camBtn" class="chip">📷 CAM</button>
+    <button id="hudMute" class="chip">🔊</button>
+    <button id="quitBtn" class="chip">✕</button>
+  </div>
+
+  <div id="radioBar" class="radio-bar">
+    <button class="rchip" data-msg="Catch me! 😘">😘</button>
+    <button class="rchip" data-msg="Smooth operator! 🔥">🔥</button>
+    <button class="rchip" data-msg="Watch your mirrors! 👀">👀</button>
+    <button class="rchip" data-msg="Box box! 🏁">🏁</button>
+  </div>
+
+  <div id="hudF1" class="hidden">
+    <div class="pos"><div id="f1Pos" class="big">P1</div><div id="f1Lap">LAP 1/3</div><div id="f1Gap" class="gap"></div></div>
+    <div class="times"><div id="f1Time">0:00.000</div><div id="f1Last" class="dim">LAST —</div><div id="f1Best" class="dim">BEST —</div></div>
+    <div class="speedo"><div id="f1Kmh" class="kmh">0</div><div class="unit">KM/H</div><div class="rpm"><i id="f1Rpm"></i></div><div id="f1Gear" class="gear">N</div></div>
+    <div class="ers"><span>ERS</span><div class="bar"><i id="f1Ers"></i></div><b id="slipTag" class="sliptag hidden">SLIPSTREAM</b></div>
+    <div id="surf" class="surf hidden">OFF TRACK</div>
+    <canvas id="mm" width="150" height="150" class="mm"></canvas>
+  </div>
+
+  <div id="hudAir" class="hidden">
+    <div class="pos"><div id="aPos" class="big">GATE 0/12</div><div id="aSub">P1</div></div>
+    <div class="times"><div id="aTime">0:00.0</div><div id="aScore" class="dim"></div></div>
+    <div class="adi"><div><span id="aKmh">0</span><small>KM/H</small></div><div><span id="aAlt">0</span><small>ALT m</small></div><div><span id="aMach">0.00</span><small>MACH</small></div><div><span id="aHdg">000</span><small>HDG</small></div></div>
+    <div class="thr"><span>THR</span><div class="bar v"><i id="aThr"></i></div><b id="aAb" class="hidden">AB</b></div>
+    <div class="vitals"><div class="bar"><i id="aHp"></i></div><div id="aMsl" class="dim"></div></div>
+    <div id="pullup" class="pullup hidden">PULL UP!</div>
+    <div id="pip" class="pip hidden"></div>
+    <div id="tgt" class="tgt hidden"><div class="ring"></div><span id="tgtD"></span></div>
+    <div id="enemies"></div>
+    <canvas id="mmA" width="150" height="150" class="mm radar"></canvas>
+  </div>
+
+  <div id="tF1" class="touch hidden">
+    <div id="steerPad" class="pad left"><button id="tLeft" class="tb">◀</button><button id="tRight" class="tb">▶</button></div>
+    <div class="pad right">
+      <button id="tBrake" class="tb sm">BRK</button>
+      <button id="tGas" class="tb sm hidden">GAS</button>
+      <button id="tBoost" class="tb ac">ERS</button>
+    </div>
+  </div>
+  <div id="tAir" class="touch hidden">
+    <div id="stick" class="stick"><div id="knob" class="knob"></div></div>
+    <div class="pad right"><div class="col"><button id="tThrUp" class="tb sm">THR ▲</button><button id="tThrDn" class="tb sm">THR ▼</button></div><div class="col"><button id="tMsl" class="tb sm">MSL</button><button id="tFire" class="tb ac">FIRE</button></div></div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<section id="results" class="screen hidden">
+  <div class="panel narrow">
+    <div id="resBadge" class="badge">FINISH</div><h2 id="resTitle">Results</h2><div id="resSub" class="hint"></div>
+    <div id="resList" class="reslist"></div>
+    <div class="row2"><button id="againBtn" class="btn primary big">RACE AGAIN</button><button id="menuBtn" class="btn big ghost">SHOWROOM</button></div>
+  </div>
+</section>
+
+<script src="js/net.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
